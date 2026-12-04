@@ -415,10 +415,13 @@ body {
 /* ============================================ */
 /* МОБИЛЬНАЯ ВЕРСИЯ — КОМПАКТНАЯ */
 /* ============================================ */
+/* ============================================ */
+/* МОБИЛЬНАЯ ВЕРСИЯ — КОМПАКТНАЯ (4 записи) */
+/* ============================================ */
 @media (max-width: 768px) {
   html,
   body {
-    height: 100dvh; /* dvh вместо vh — корректно с адресной строкой */
+    height: 100dvh;
     overflow: hidden;
   }
 
@@ -426,7 +429,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 8px;
+    padding: 6px;
     background: #0a0a0a;
   }
 
@@ -436,60 +439,63 @@ body {
     height: 100%;
     max-height: none;
     padding: 0;
-    gap: 8px;
+    gap: 6px;
   }
 
-  /* КАЛЕНДАРЬ — компактный */
+  /* КАЛЕНДАРЬ — сжатый */
   .calendar {
-    border-radius: 14px;
+    border-radius: 12px;
     border: 1px solid rgba(212, 175, 55, 0.2);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     flex-shrink: 0;
   }
 
   .calendar-header {
-    padding: 12px 14px;
+    padding: 10px 12px;
   }
 
   .calendar-header h2 {
-    font-size: 17px;
-  }
-
-  .nav-btn {
-    width: 34px;
-    height: 34px;
     font-size: 16px;
   }
 
+  .nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+
   .calendar-weekdays {
-    padding: 8px 8px 6px;
+    padding: 6px 6px 4px;
   }
 
   .calendar-weekdays div {
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .calendar-days {
     height: auto;
-    min-height: 240px; /* было 380px */
-    padding: 8px;
-    gap: 4px;
+    padding: 6px;
+    gap: 3px;
   }
 
   .day-cell {
-    font-size: 14px; /* было 17px */
+    /* Убрали aspect-ratio — ячейки теперь фиксированной высоты */
+    aspect-ratio: auto;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 8px;
-    max-height: none;
-    aspect-ratio: 1 / 1;
+    font-size: 14px;
     border-width: 1.5px;
   }
 
-  /* КАЛЬКУЛЯТОР — занимает оставшееся место */
+  /* КАЛЬКУЛЯТОР — занимает всё остальное место */
   .calculator {
-    border-radius: 14px;
+    border-radius: 12px;
     border: 1px solid rgba(212, 175, 55, 0.2);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    padding: 14px;
+    padding: 12px;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -498,145 +504,93 @@ body {
   }
 
   .calculator-title {
-    font-size: 15px;
-    margin-bottom: 10px;
+    font-size: 14px;
+    margin-bottom: 8px;
     flex-shrink: 0;
   }
 
   .entries-list {
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 6px;
+    margin-bottom: 8px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
   }
 
   .empty-state {
-    font-size: 13px;
-    padding: 15px;
+    font-size: 12px;
+    padding: 12px;
   }
 
   .entry-item {
-    padding: 10px;
-    gap: 8px;
+    padding: 8px;
+    gap: 6px;
     flex-shrink: 0;
   }
 
   .entry-date {
-    font-size: 13px;
-    min-width: 75px;
+    font-size: 12px;
+    min-width: 68px;
   }
 
   .entry-input {
-    padding: 8px 10px;
-    font-size: 14px;
+    padding: 7px 9px;
+    font-size: 13px;
   }
 
   .delete-btn {
-    width: 32px;
-    height: 32px;
-    font-size: 15px;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
   }
 
   .total-section {
-    padding: 12px;
+    padding: 10px;
     flex-shrink: 0;
   }
 
   .total-label {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .total-amount {
-    font-size: 18px;
+    font-size: 16px;
   }
 
+  /* ЛЕГЕНДЫ — в одну строку, экономия места */
   .legends {
+    flex-direction: row;
+    justify-content: space-between;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: 6px;
     flex-shrink: 0;
   }
 
   .legend {
-    padding: 8px 10px;
+    padding: 6px 8px;
+    gap: 6px;
+    flex: 1;
   }
 
   .legend-box {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
   }
 
   .legend-text {
-    font-size: 12px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 360px) {
   body {
-    padding: 6px;
-  }
-
-  .calendar-days {
-    min-height: 220px;
-    padding: 6px;
-    gap: 3px;
+    padding: 5px;
   }
 
   .day-cell {
-    font-size: 13px;
-  }
-
-  .calendar-header h2 {
-    font-size: 16px;
-  }
-
-  .nav-btn {
-    width: 32px;
     height: 32px;
-    font-size: 15px;
-  }
-
-  .calendar-weekdays div {
-    font-size: 10px;
-  }
-
-  .entry-date {
-    font-size: 12px;
-    min-width: 70px;
-  }
-
-  .entry-input {
     font-size: 13px;
-    padding: 7px 9px;
-  }
-
-  .total-amount {
-    font-size: 16px;
-  }
-
-  .legend-text {
-    font-size: 11px;
-  }
-}
-
-@media (max-width: 320px) {
-  body {
-    padding: 5px;
-  }
-
-  .calendar-days {
-    min-height: 200px;
-    padding: 5px;
-    gap: 3px;
-  }
-
-  .day-cell {
-    font-size: 12px;
-    border-width: 1.5px;
-  }
-
-  .calendar-header {
-    padding: 10px 12px;
   }
 
   .calendar-header h2 {
@@ -649,20 +603,46 @@ body {
     font-size: 14px;
   }
 
-  .calendar-weekdays div {
+  .entry-date {
+    font-size: 11px;
+    min-width: 62px;
+  }
+
+  .entry-input {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .legend-text {
     font-size: 10px;
+  }
+}
+
+@media (max-width: 320px) {
+  .day-cell {
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .calendar-header {
+    padding: 8px 10px;
+  }
+
+  .calendar-header h2 {
+    font-size: 14px;
+  }
+
+  .nav-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
   }
 
   .entry-item {
-    padding: 8px;
-    gap: 6px;
+    padding: 7px;
   }
 
   .total-amount {
     font-size: 15px;
-  }
-
-  .legend-text {
-    font-size: 11px;
   }
 }
