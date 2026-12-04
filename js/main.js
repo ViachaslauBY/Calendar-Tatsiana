@@ -39,11 +39,12 @@ function isAdequateShift(year, month, day) {
 let currentMonth = START_MONTH;
 let currentYear = START_YEAR;
 
-let selectedDates = JSON.parse(localStorage.getItem('selectedCalendarDates')) || [];
-let earningsData = JSON.parse(localStorage.getItem('earningsData')) || {};
+// ПРЕФИКС tatsiana_ для изоляции данных от других репозиториев
+let selectedDates = JSON.parse(localStorage.getItem('tatsiana_selectedCalendarDates')) || [];
+let earningsData = JSON.parse(localStorage.getItem('tatsiana_earningsData')) || {};
 
-let showArsen = JSON.parse(localStorage.getItem('showArsen')) || false;
-let showAdequate = JSON.parse(localStorage.getItem('showAdequate')) || false;
+let showArsen = JSON.parse(localStorage.getItem('tatsiana_showArsen')) || false;
+let showAdequate = JSON.parse(localStorage.getItem('tatsiana_showAdequate')) || false;
 
 // --- DOM ---
 const monthYearEl = document.getElementById('monthYear');
@@ -58,10 +59,10 @@ const legendAdequate = document.getElementById('legendAdequate');
 // --- ФУНКЦИИ ---
 
 function saveData() {
-    localStorage.setItem('selectedCalendarDates', JSON.stringify(selectedDates));
-    localStorage.setItem('earningsData', JSON.stringify(earningsData));
-    localStorage.setItem('showArsen', JSON.stringify(showArsen));
-    localStorage.setItem('showAdequate', JSON.stringify(showAdequate));
+    localStorage.setItem('tatsiana_selectedCalendarDates', JSON.stringify(selectedDates));
+    localStorage.setItem('tatsiana_earningsData', JSON.stringify(earningsData));
+    localStorage.setItem('tatsiana_showArsen', JSON.stringify(showArsen));
+    localStorage.setItem('tatsiana_showAdequate', JSON.stringify(showAdequate));
 }
 
 function formatDateKey(year, month, day) {
