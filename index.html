@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" class="page">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">  
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+
+  <link rel="stylesheet" href="css/normalize.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js" defer></script>
+  
+  <title></title>
+</head>
+  <body>
+
+    <div class="container">
+      <div class="calendar">
+        <div class="calendar-header">
+          <button class="nav-btn" id="prevMonth">&#10094;</button>
+          <h2 id="monthYear"></h2>
+          <button class="nav-btn" id="nextMonth">&#10095;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <div>Пн</div>
+          <div>Вт</div>
+          <div>Ср</div>
+          <div>Чт</div>
+          <div>Пт</div>
+          <div>Сб</div>
+          <div>Вс</div>
+        </div>
+        <div class="calendar-days" id="calendarDays"></div>
+      </div>
+    
+      <div class="calculator">
+        <h3 class="calculator-title">💰 Заработок за месяц</h3>
+        <div class="entries-list" id="entriesList">
+          <div class="empty-state">Выберите дату, чтобы добавить запись</div>
+        </div>
+        <div class="total-section">
+          <span class="total-label">Итого за месяц:</span>
+          <span class="total-amount" id="totalAmount">0 Br</span>
+        </div>
+        <div class="legends">
+          <div class="legend" id="legendArsen">
+            <div class="legend-box arsen"></div>
+            <span class="legend-text">Смены Арсена</span>
+          </div>
+          <div class="legend" id="legendAdequate">
+            <div class="legend-box adequate"></div>
+            <span class="legend-text">Смены Адекватного</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
