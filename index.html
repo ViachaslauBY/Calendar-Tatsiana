@@ -1,59 +1,111 @@
 <!DOCTYPE html>
-<html lang="ru" class="page">
+<html lang="ru">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#B8941F">
+  <link rel="apple-touch-icon" href="./img/icon-192.png">
 
   <link rel="stylesheet" href="css/normalize.css">
   <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/main.js" defer></script>
 
-  <title>Календарь</title>
+  <title>Календарь смен — Tatsiana</title>
 </head>
-  <body>
 
-    <div class="container">
-      <div class="calendar">
-        <div class="calendar-header">
-          <button class="nav-btn" id="prevMonth">&#10094;</button>
+<body>
+
+  <div class="container">
+    <div class="calendar">
+      <div class="calendar-header">
+        <button class="nav-btn" id="prevMonth" aria-label="Предыдущий месяц">&#10094;</button>
+        <div class="header-title-wrapper">
           <h2 id="monthYear"></h2>
-          <button class="nav-btn" id="nextMonth">&#10095;</button>
+          <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему">
+            <span class="theme-icon">🌙</span>
+          </button>
         </div>
-        <div class="calendar-weekdays">
-          <div>Пн</div>
-          <div>Вт</div>
-          <div>Ср</div>
-          <div>Чт</div>
-          <div>Пт</div>
-          <div>Сб</div>
-          <div>Вс</div>
-        </div>
-        <div class="calendar-days" id="calendarDays"></div>
+        <button class="nav-btn" id="nextMonth" aria-label="Следующий месяц">&#10095;</button>
       </div>
-    
-      <div class="calculator">
-        <h3 class="calculator-title">💰 Заработок за месяц</h3>
-        <div class="entries-list" id="entriesList">
-          <div class="empty-state">Выберите дату, чтобы добавить запись</div>
-        </div>
-        <div class="total-section">
-          <span class="total-label">Итого за месяц:</span>
-          <span class="total-amount" id="totalAmount">0 Br</span>
-        </div>
-        <div class="legends">
-          <div class="legend" id="legendArsen">
-            <div class="legend-box arsen"></div>
-            <span class="legend-text">Смены Арсена</span>
+      <div class="calendar-weekdays">
+        <div>Пн</div>
+        <div>Вт</div>
+        <div>Ср</div>
+        <div>Чт</div>
+        <div>Пт</div>
+        <div>Сб</div>
+        <div>Вс</div>
+      </div>
+      <div class="calendar-days" id="calendarDays"></div>
+    </div>
+
+    <div class="calculator">
+      <h3 class="calculator-title">📊 Учёт месяца</h3>
+
+      <div class="modes">
+        <button class="mode-btn active" data-mode="earnings">💰 Заработок</button>
+        <button class="mode-btn" data-mode="penalties">⚠️ Штрафы</button>
+        <button class="mode-btn" data-mode="vacation">✈️ Отпуск</button>
+      </div>
+
+      <div class="columns">
+        <div class="column earnings-column">
+          <div class="column-title">Заработок</div>
+          <div class="entries-list" id="earningsList">
+            <div class="empty-state">Пусто</div>
           </div>
-          <div class="legend" id="legendAdequate">
-            <div class="legend-box adequate"></div>
-            <span class="legend-text">Смены Адекватного</span>
+        </div>
+        <div class="divider"></div>
+        <div class="column penalties-column">
+          <div class="column-title">Штрафы</div>
+          <div class="entries-list" id="penaltiesList">
+            <div class="empty-state">Пусто</div>
           </div>
+        </div>
+      </div>
+
+      <div class="total-section">
+        <div class="total-row">
+          <span class="total-label">Заработок:</span>
+          <span class="total-value positive" id="totalEarnings">0 Br</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">Штрафы:</span>
+          <span class="total-value negative" id="totalPenalties">−0 Br</span>
+        </div>
+        <div class="total-row final">
+          <span class="total-label">Итого:</span>
+          <span class="total-value" id="totalAmount">0 Br</span>
+        </div>
+      </div>
+
+      <div class="legends">
+        <div class="legend" id="legendArsen">
+          <div class="legend-box arsen"></div>
+          <span class="legend-text">Смены Арсена</span>
+        </div>
+        <div class="legend" id="legendAdequate">
+          <div class="legend-box adequate"></div>
+          <span class="legend-text">Смены Адекватного</span>
         </div>
       </div>
     </div>
+  </div>
 
-  </body>
+  <script type="module" src="js/main.js" defer></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('SW OK'))
+          .catch((err) => console.error('SW error:', err));
+      });
+    }
+  </script>
+</body>
+
 </html>

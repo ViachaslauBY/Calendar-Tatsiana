@@ -1,0 +1,22 @@
+{
+  "name": "Календарь Смены",
+  "short_name": "Смены",
+  "description": "Учёт рабочих смен и заработка",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./img/calendar_icon_192x192.png", 
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./img/calendar_icon_512x512.png", 
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
