@@ -7,90 +7,224 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#B8941F">
-  <link rel="apple-touch-icon" href="./img/icon-192.png">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="apple-touch-icon" href="./img/calendar_icon_192x192.png">
 
   <link rel="stylesheet" href="css/normalize.css">
   <link rel="stylesheet" href="css/style.css">
 
-  <title>Календарь смен — Tatsiana</title>
+  <title>Календарь смен — Tanya</title>
 </head>
 
 <body>
 
-  <div class="container">
-    <div class="calendar">
-      <div class="calendar-header">
-        <button class="nav-btn" id="prevMonth" aria-label="Предыдущий месяц">&#10094;</button>
-        <div class="header-title-wrapper">
-          <h2 id="monthYear"></h2>
-          <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему">
-            <span class="theme-icon">🌙</span>
+  <!-- ЭКРАН 1: КАЛЕНДАРЬ -->
+  <div class="screen active" id="screenCalendar">
+    <div class="container">
+      <div class="calendar">
+
+        <!-- НОВОЕ: Иконки-переключатели экранов -->
+        <div class="screen-switcher">
+          <button class="switch-btn active" data-screen="screenCalendar" aria-label="Календарь">
+            <img src="./img/calendar_icon_192x192.png" alt="Календарь" class="switch-icon">
+          </button>
+          <button class="switch-btn" data-screen="screenCharts" aria-label="Графики">
+            <img src="./img/icon-charts.png" alt="Графики" class="switch-icon">
           </button>
         </div>
-        <button class="nav-btn" id="nextMonth" aria-label="Следующий месяц">&#10095;</button>
+
+        <div class="calendar-header">
+          <button class="nav-btn" id="prevMonth" aria-label="Предыдущий месяц">&#10094;</button>
+          <div class="header-title-wrapper">
+            <h2 id="monthYear"></h2>
+            <button class="theme-toggle" id="themeToggle">
+              <span class="theme-icon">🌙</span>
+            </button>
+          </div>
+          <button class="nav-btn" id="nextMonth" aria-label="Следующий месяц">&#10095;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <div>Пн</div>
+          <div>Вт</div>
+          <div>Ср</div>
+          <div>Чт</div>
+          <div>Пт</div>
+          <div>Сб</div>
+          <div>Вс</div>
+        </div>
+        <div class="calendar-days" id="calendarDays"></div>
       </div>
-      <div class="calendar-weekdays">
-        <div>Пн</div>
-        <div>Вт</div>
-        <div>Ср</div>
-        <div>Чт</div>
-        <div>Пт</div>
-        <div>Сб</div>
-        <div>Вс</div>
+
+      <div class="calculator">
+        <h3 class="calculator-title">
+          <img src="./img/icon-earnings.png" alt="" class="title-icon">
+          Учёт месяца
+        </h3>
+
+        <div class="modes">
+          <button class="mode-btn active" data-mode="earnings">
+            <img src="./img/icon-mode.png" alt="Заработок" class="mode-icon">
+            Заработок
+          </button>
+          <button class="mode-btn" data-mode="penalties">
+            <img src="./img/icon-penalty.png" alt="" class="mode-icon">
+            Штрафы
+          </button>
+          <button class="mode-btn" data-mode="vacation">
+            <img src="./img/icon-vacation.png" alt="" class="mode-icon">
+            Отпуск
+          </button>
+        </div>
+
+        <div class="columns">
+          <div class="column earnings-column">
+            <div class="column-title">Заработок</div>
+            <div class="entries-list" id="earningsList">
+              <div class="empty-state">Пусто</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="column penalties-column">
+            <div class="column-title">Штрафы</div>
+            <div class="entries-list" id="penaltiesList">
+              <div class="empty-state">Пусто</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="total-section">
+          <div class="total-row">
+            <span class="total-label">Заработок:</span>
+            <span class="total-value positive" id="totalEarnings">0 Br</span>
+          </div>
+          <div class="total-row">
+            <span class="total-label">Штрафы:</span>
+            <span class="total-value negative" id="totalPenalties">−0 Br</span>
+          </div>
+          <div class="total-row final">
+            <span class="total-label">Итого:</span>
+            <span class="total-value" id="totalAmount">0 Br</span>
+          </div>
+        </div>
+
+        <div class="legends">
+          <div class="legend" id="legendArsen">
+            <div class="legend-box arsen"></div>
+            <span class="legend-text">Смены Арсена</span>
+          </div>
+          <div class="legend" id="legendAdequate">
+            <div class="legend-box adequate"></div>
+            <span class="legend-text">Смены Адекватного</span>
+          </div>
+        </div>
       </div>
-      <div class="calendar-days" id="calendarDays"></div>
     </div>
+  </div>
 
-    <div class="calculator">
-      <h3 class="calculator-title">📊 Учёт месяца</h3>
+  <!-- ЭКРАН 2: ГРАФИКИ (НОВЫЙ) -->
+  <div class="screen" id="screenCharts">
+    <div class="container charts-container">
+      <div class="charts-screen">
 
-      <div class="modes">
-        <button class="mode-btn active" data-mode="earnings">💰 Заработок</button>
-        <button class="mode-btn" data-mode="penalties">⚠️ Штрафы</button>
-        <button class="mode-btn" data-mode="vacation">✈️ Отпуск</button>
-      </div>
+        <!-- Те же иконки-переключатели -->
+        <div class="screen-switcher">
+          <button class="switch-btn" data-screen="screenCalendar" aria-label="Календарь">
+            <img src="./img/calendar_icon_192x192.png" alt="Календарь" class="switch-icon">
+          </button>
+          <button class="switch-btn active" data-screen="screenCharts" aria-label="Графики">
+            <img src="./img/icon-charts.png" alt="Графики" class="switch-icon">
+          </button>
+        </div>
 
-      <div class="columns">
-        <div class="column earnings-column">
-          <div class="column-title">Заработок</div>
-          <div class="entries-list" id="earningsList">
-            <div class="empty-state">Пусто</div>
+        <!-- Шапка с месяцем и стрелками (как в календаре) -->
+        <div class="charts-header">
+          <button class="nav-btn" id="prevMonthCharts" aria-label="Предыдущий месяц">&#10094;</button>
+          <div class="header-title-wrapper">
+            <h2 id="monthYearCharts"></h2>
+            <button class="theme-toggle" id="themeToggleCharts">
+              <span class="theme-icon">🌙</span>
+            </button>
+          </div>
+          <button class="nav-btn" id="nextMonthCharts" aria-label="Следующий месяц">&#10095;</button>
+        </div>
+
+        <!-- Статистика в 2 колонки -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-row">
+              <img src="./img/icon-mode.png" alt="" class="stat-icon-img right">
+              <span class="stat-value positive" id="statEarnings">0 Br</span>
+            </div>
+            <div class="stat-row">
+              <img src="./img/icon-penalty.png" alt="" class="stat-icon-img">
+              <span class="stat-value negative" id="statPenalties">0 Br</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-row">
+              <img src="./img/icon-work.png" alt="" class="stat-icon-img">
+              <span class="stat-value" id="statWorkDays">0 смен</span>
+            </div>
+            <div class="stat-row">
+              <img src="./img/icon-vacation.png" alt="" class="stat-icon-img">
+              <span class="stat-value" id="statVacationDays">0 дней</span>
+            </div>
           </div>
         </div>
-        <div class="divider"></div>
-        <div class="column penalties-column">
-          <div class="column-title">Штрафы</div>
-          <div class="entries-list" id="penaltiesList">
-            <div class="empty-state">Пусто</div>
+
+        <!-- Средний доход отдельно -->
+        <div class="avg-card">
+          <img src="./img/icon-avg.png" alt="" class="stat-icon-img">
+          <span class="stat-value" id="statAvgPerDay">Средний: 0 Br/ в смену</span>
+        </div>
+
+        <!-- Прогресс-бар цели -->
+        <div class="goal-card">
+          <div class="goal-header">
+            <span class="goal-title">
+              <img src="./img/icon-goal.png" alt="" class="stat-icon-img goal-icon">
+              Цель
+            </span>
+            <span class="goal-amount" id="goalAmount">4000 Br</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-info">
+            <span id="progressText">0 / 4000 Br (0%)</span>
+            <span id="progressRemaining">Осталось: 4000 Br</span>
           </div>
         </div>
-      </div>
 
-      <div class="total-section">
-        <div class="total-row">
-          <span class="total-label">Заработок:</span>
-          <span class="total-value positive" id="totalEarnings">0 Br</span>
+        <!-- НОВОЕ: Недельная разбивка -->
+        <div class="weekly-breakdown">
+          <h3 class="section-title">
+            <img src="./img/icon-record.png" alt="" class="section-icon right">
+            Недельная разбивка
+          </h3>
+          <div class="weekly-list" id="weeklyList">
+            <!-- Заполняется JS -->
+          </div>
         </div>
-        <div class="total-row">
-          <span class="total-label">Штрафы:</span>
-          <span class="total-value negative" id="totalPenalties">−0 Br</span>
+        
+        <!-- НОВОЕ: Рекорд месяца -->
+        <div class="month-record">
+          <h3 class="section-title">
+            <img src="./img/icon-weekly.png" alt="" class="section-icon right">
+            Рекорд месяца            
+          </h3>
+          <div class="record-content">
+            <div class="record-item best">
+              <span class="record-label">Лучшая смена:</span>
+              <span class="record-value" id="bestShift">—</span>
+            </div>
+            <div class="record-item worst">
+              <span class="record-label">Худшая смена:</span>
+              <span class="record-value" id="worstShift">—</span>
+            </div>
+          </div>
         </div>
-        <div class="total-row final">
-          <span class="total-label">Итого:</span>
-          <span class="total-value" id="totalAmount">0 Br</span>
-        </div>
-      </div>
 
-      <div class="legends">
-        <div class="legend" id="legendArsen">
-          <div class="legend-box arsen"></div>
-          <span class="legend-text">Смены Арсена</span>
-        </div>
-        <div class="legend" id="legendAdequate">
-          <div class="legend-box adequate"></div>
-          <span class="legend-text">Смены Адекватного</span>
-        </div>
       </div>
     </div>
   </div>

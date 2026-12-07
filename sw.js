@@ -1,11 +1,22 @@
-const CACHE_NAME = 'tatsiana-calendar-v1';
+const CACHE_NAME = 'tanya-v3';
 const ASSETS = [
   './',
   './index.html',
   './css/normalize.css',
   './css/style.css',
   './js/main.js',
-  './manifest.json'
+  './manifest.json',
+  './img/icon-earnings.png',
+  './img/icon-mode.png',
+  './img/icon-penalty.png',
+  './img/icon-vacation.png',
+  './img/calendar_icon_192x192.png',
+  './img/icon-work.png',
+  './img/icon-charts.png',
+  './img/icon-goal.png',
+  './img/icon-avg.png',
+  './img/icon-weekly.png',
+  './img/icon-record.png'
 ];
 
 // Установка — кэшируем файлы

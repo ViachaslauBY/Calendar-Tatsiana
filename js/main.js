@@ -1,8 +1,10 @@
 // --- НАСТРОЙКИ ---
-const START_MONTH = 10;
 const START_YEAR = 2026;
+const START_MONTH = 10; // ноябрь
 const END_MONTH = 11;
 const END_YEAR = 2040;
+
+const MONTHLY_GOAL = 4000;
 
 const monthNamesGenitive = [
   'Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня',
@@ -26,29 +28,46 @@ function isAdequateShift(year, month, day) {
 }
 
 // --- СОСТОЯНИЕ ---
-let currentMonth = START_MONTH;
-let currentYear = START_YEAR;
+// ДВА независимых месяца — для календаря и для графиков
+const NOW = new Date();
+let calendarMonth = NOW.getMonth();
+let calendarYear = NOW.getFullYear();
+let chartsMonth = NOW.getMonth();
+let chartsYear = NOW.getFullYear();
+
+// Если текущий месяц раньше ноября 2026 — начинаем с ноября
+if (calendarYear < START_YEAR || (calendarYear === START_YEAR && calendarMonth < START_MONTH)) {
+  calendarMonth = START_MONTH;
+  calendarYear = START_YEAR;
+}
+if (chartsYear < START_YEAR || (chartsYear === START_YEAR && chartsMonth < START_MONTH)) {
+  chartsMonth = START_MONTH;
+  chartsYear = START_YEAR;
+}
+
 let currentMode = 'earnings';
-let currentTheme = localStorage.getItem('tatsiana_theme') || 'cream';
+let currentTheme = localStorage.getItem('tanya_theme') || 'cream';
 
-let earningsDates = JSON.parse(localStorage.getItem('tatsiana_earningsDates')) || [];
-let earningsData = JSON.parse(localStorage.getItem('tatsiana_earningsData')) || {};
-
-let penaltyDates = JSON.parse(localStorage.getItem('tatsiana_penaltyDates')) || [];
-let penaltyData = JSON.parse(localStorage.getItem('tatsiana_penaltyData')) || {};
-
-let vacationDates = JSON.parse(localStorage.getItem('tatsiana_vacationDates')) || [];
-
-let showArsen = JSON.parse(localStorage.getItem('tatsiana_showArsen')) || false;
-let showAdequate = JSON.parse(localStorage.getItem('tatsiana_showAdequate')) || false;
+let earningsDates = JSON.parse(localStorage.getItem('tanya__earningsDates')) || [];
+let earningsData = JSON.parse(localStorage.getItem('tanya__earningsData')) || {};
+let penaltyDates = JSON.parse(localStorage.getItem('tanya_penaltyDates')) || [];
+let penaltyData = JSON.parse(localStorage.getItem('tanya_penaltyData')) || {};
+let vacationDates = JSON.parse(localStorage.getItem('tanya_vacationDates')) || [];
+let showArsen = JSON.parse(localStorage.getItem('tanya_showArsen')) || false;
+let showAdequate = JSON.parse(localStorage.getItem('tanya_showAdequate')) || false;
 
 // --- DOM ---
 const monthYearEl = document.getElementById('monthYear');
+const monthYearChartsEl = document.getElementById('monthYearCharts');
 const calendarDaysEl = document.getElementById('calendarDays');
 const prevBtn = document.getElementById('prevMonth');
 const nextBtn = document.getElementById('nextMonth');
+const prevBtnCharts = document.getElementById('prevMonthCharts');
+const nextBtnCharts = document.getElementById('nextMonthCharts');
 const themeToggleBtn = document.getElementById('themeToggle');
-const themeIcon = document.querySelector('.theme-icon');
+const themeToggleChartsBtn = document.getElementById('themeToggleCharts');
+const themeIcon = document.querySelector('#themeToggle .theme-icon');
+const themeIconCharts = document.querySelector('#themeToggleCharts .theme-icon');
 
 const earningsListEl = document.getElementById('earningsList');
 const penaltiesListEl = document.getElementById('penaltiesList');
@@ -60,30 +79,39 @@ const legendArsen = document.getElementById('legendArsen');
 const legendAdequate = document.getElementById('legendAdequate');
 const modeBtns = document.querySelectorAll('.mode-btn');
 
+const statEarningsEl = document.getElementById('statEarnings');
+const statPenaltiesEl = document.getElementById('statPenalties');
+const statWorkDaysEl = document.getElementById('statWorkDays');
+const statVacationDaysEl = document.getElementById('statVacationDays');
+const statAvgPerDayEl = document.getElementById('statAvgPerDay');
+const goalAmountEl = document.getElementById('goalAmount');
+const progressFillEl = document.getElementById('progressFill');
+const progressTextEl = document.getElementById('progressText');
+const progressRemainingEl = document.getElementById('progressRemaining');
+
 // --- ФУНКЦИИ ---
 function saveData() {
-  localStorage.setItem('tatsiana_earningsDates', JSON.stringify(earningsDates));
-  localStorage.setItem('tatsiana_earningsData', JSON.stringify(earningsData));
-  localStorage.setItem('tatsiana_penaltyDates', JSON.stringify(penaltyDates));
-  localStorage.setItem('tatsiana_penaltyData', JSON.stringify(penaltyData));
-  localStorage.setItem('tatsiana_vacationDates', JSON.stringify(vacationDates));
-  localStorage.setItem('tatsiana_showArsen', JSON.stringify(showArsen));
-  localStorage.setItem('tatsiana_showAdequate', JSON.stringify(showAdequate));
-  localStorage.setItem('tatsiana_theme', currentTheme);
+  localStorage.setItem('tanya_earningsDates', JSON.stringify(earningsDates));
+  localStorage.setItem('tanya_earningsData', JSON.stringify(earningsData));
+  localStorage.setItem('tanya_penaltyDates', JSON.stringify(penaltyDates));
+  localStorage.setItem('tanya_penaltyData', JSON.stringify(penaltyData));
+  localStorage.setItem('tanya_vacationDates', JSON.stringify(vacationDates));
+  localStorage.setItem('tanya_showArsen', JSON.stringify(showArsen));
+  localStorage.setItem('tanya_showAdequate', JSON.stringify(showAdequate));
+  localStorage.setItem('tanya_theme', currentTheme);
 }
 
 function applyTheme() {
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-  
   if (currentTheme === 'dark') {
     document.body.classList.add('dark-theme');
     themeIcon.textContent = '☀️';
-    // Чёрная полоса сверху для тёмной темы
+    themeIconCharts.textContent = '☀️';
     if (themeColorMeta) themeColorMeta.setAttribute('content', '#0a0a0a');
   } else {
     document.body.classList.remove('dark-theme');
     themeIcon.textContent = '🌙';
-    // Кремовая полоса сверху для светлой темы
+    themeIconCharts.textContent = '🌙';
     if (themeColorMeta) themeColorMeta.setAttribute('content', '#F5F0E8');
   }
 }
@@ -97,27 +125,21 @@ function formatShortDate(dateKey) {
   return `${day}.${month}.${year}`;
 }
 
-// Фильтр дат по текущему месяцу
-function filterByCurrentMonth(arr) {
+// Параметрический фильтр — принимает год и месяц
+function filterByMonth(arr, year, month) {
   return arr.filter(dk => {
     const [y, m] = dk.split('-').map(Number);
-    return y === currentYear && m - 1 === currentMonth;
+    return y === year && m - 1 === month;
   });
 }
 
-// НОВАЯ ЛОГИКА:
-// - Заработок и Штраф могут быть на одной дате (независимо)
-// - Отпуск — только на полностью свободных днях
-// - Штраф НЕ выделяет дату визуально
 function handleDayClick(dateKey) {
   const isEarning = earningsDates.includes(dateKey);
   const isPenalty = penaltyDates.includes(dateKey);
   const isVacation = vacationDates.includes(dateKey);
 
   if (currentMode === 'earnings') {
-    // Заработок НЕЛЬЗЯ ставить на отпуск
     if (isVacation) return;
-    
     if (isEarning) {
       earningsDates = earningsDates.filter(d => d !== dateKey);
       delete earningsData[dateKey];
@@ -125,9 +147,7 @@ function handleDayClick(dateKey) {
       earningsDates.push(dateKey);
       if (earningsData[dateKey] === undefined) earningsData[dateKey] = 0;
     }
-  } 
-  else if (currentMode === 'penalties') {
-    // Штраф можно ставить ВЕЗДЕ — никаких проверок!
+  } else if (currentMode === 'penalties') {
     if (isPenalty) {
       penaltyDates = penaltyDates.filter(d => d !== dateKey);
       delete penaltyData[dateKey];
@@ -135,11 +155,8 @@ function handleDayClick(dateKey) {
       penaltyDates.push(dateKey);
       if (penaltyData[dateKey] === undefined) penaltyData[dateKey] = 0;
     }
-  } 
-  else if (currentMode === 'vacation') {
-    // Отпуск НЕЛЬЗЯ ставить только на заработок (на штраф МОЖНО)
+  } else if (currentMode === 'vacation') {
     if (isEarning) return;
-    
     if (isVacation) {
       vacationDates = vacationDates.filter(d => d !== dateKey);
     } else {
@@ -153,11 +170,11 @@ function handleDayClick(dateKey) {
 }
 
 function renderCalendar() {
-  monthYearEl.textContent = `${monthNamesGenitive[currentMonth]} ${currentYear} г.`;
+  monthYearEl.textContent = `${monthNamesGenitive[calendarMonth]} ${calendarYear} г.`;
   calendarDaysEl.innerHTML = '';
 
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  let firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+  let firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
   if (firstDay === 0) firstDay = 6;
   else firstDay -= 1;
 
@@ -172,40 +189,43 @@ function renderCalendar() {
     cell.classList.add('day-cell');
     cell.textContent = day;
 
-    const dateKey = formatDateKey(currentYear, currentMonth, day);
+    const dateKey = formatDateKey(calendarYear, calendarMonth, day);
 
-    // Смены
-    if (showArsen && isArsenShift(currentYear, currentMonth, day)) cell.classList.add('arsen-shift');
-    if (showAdequate && isAdequateShift(currentYear, currentMonth, day)) cell.classList.add('adequate-shift');
-
-    // Заработок — золото
+    if (showArsen && isArsenShift(calendarYear, calendarMonth, day)) cell.classList.add('arsen-shift');
+    if (showAdequate && isAdequateShift(calendarYear, calendarMonth, day)) cell.classList.add('adequate-shift');
     if (earningsDates.includes(dateKey)) cell.classList.add('selected');
-
-    // Отпуск — только точка (класс vacation), БЕЗ изменения border/фона
     if (vacationDates.includes(dateKey)) cell.classList.add('vacation');
-
-    // Штраф — НЕ добавляем класс на ячейку! Только в списке.
 
     cell.addEventListener('click', () => handleDayClick(dateKey));
     calendarDaysEl.appendChild(cell);
   }
 
+  // ВСЕГДА создаём ровно 42 ячейки (6 строк × 7 дней)
   const totalCells = firstDay + daysInMonth;
   const remaining = 42 - totalCells;
+  
   for (let i = 1; i <= remaining; i++) {
     const cell = document.createElement('div');
     cell.classList.add('day-cell', 'other-month');
     cell.textContent = i;
     calendarDaysEl.appendChild(cell);
   }
-
-  prevBtn.disabled = (currentYear === START_YEAR && currentMonth === START_MONTH);
-  nextBtn.disabled = (currentYear === END_YEAR && currentMonth === END_MONTH);
+  
+  // Если осталось меньше 42 — добавляем пустые ячейки
+  const currentTotal = calendarDaysEl.children.length;
+  if (currentTotal < 42) {
+    for (let i = currentTotal; i < 42; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('day-cell', 'empty');
+      calendarDaysEl.appendChild(cell);
+    }
+  }
+  prevBtn.disabled = (calendarYear === START_YEAR && calendarMonth === START_MONTH);
+  nextBtn.disabled = (calendarYear === END_YEAR && calendarMonth === END_MONTH);
 }
 
 function renderEntries() {
-  // Заработок — только текущий месяц
-  const currentEarnings = filterByCurrentMonth(earningsDates).sort();
+  const currentEarnings = filterByMonth(earningsDates, calendarYear, calendarMonth).sort();
 
   if (currentEarnings.length === 0) {
     earningsListEl.innerHTML = '<div class="empty-state">Пусто</div>';
@@ -225,8 +245,7 @@ function renderEntries() {
     });
   }
 
-  // Штрафы — только текущий месяц
-  const currentPenalties = filterByCurrentMonth(penaltyDates).sort();
+  const currentPenalties = filterByMonth(penaltyDates, calendarYear, calendarMonth).sort();
 
   if (currentPenalties.length === 0) {
     penaltiesListEl.innerHTML = '<div class="empty-state">Пусто</div>';
@@ -246,7 +265,6 @@ function renderEntries() {
     });
   }
 
-  // Обработчики ввода
   earningsListEl.querySelectorAll('.entry-input').forEach(input => {
     input.addEventListener('input', (e) => {
       const key = e.target.closest('.entry-item').querySelector('.entry-delete').dataset.key;
@@ -265,7 +283,6 @@ function renderEntries() {
     });
   });
 
-  // Обработчики удаления
   document.querySelectorAll('.entry-delete').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const key = e.target.dataset.key;
@@ -286,10 +303,9 @@ function renderEntries() {
   updateTotal();
 }
 
-// ИТОГО — только за текущий месяц!
 function updateTotal() {
-  const monthEarnings = filterByCurrentMonth(earningsDates);
-  const monthPenalties = filterByCurrentMonth(penaltyDates);
+  const monthEarnings = filterByMonth(earningsDates, calendarYear, calendarMonth);
+  const monthPenalties = filterByMonth(penaltyDates, calendarYear, calendarMonth);
 
   let totalEarnings = 0;
   monthEarnings.forEach(dk => { totalEarnings += earningsData[dk] || 0; });
@@ -316,22 +332,127 @@ function setMode(mode) {
   });
 }
 
-// --- СОБЫТИЯ ---
-prevBtn.addEventListener('click', () => {
-  if (currentMonth === 0) { currentMonth = 11; currentYear--; }
-  else currentMonth--;
-  renderCalendar();
-  renderEntries();
+// --- ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ---
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  
+  document.querySelectorAll('.switch-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.screen === screenId);
+  });
+
+  if (screenId === 'screenCharts') {
+    renderCharts();
+  }
+}
+
+document.querySelectorAll('.switch-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!btn.classList.contains('active')) {
+      switchScreen(btn.dataset.screen);
+    }
+  });
 });
 
-nextBtn.addEventListener('click', () => {
-  if (currentMonth === 11) { currentMonth = 0; currentYear++; }
-  else currentMonth++;
+// --- РЕНДЕР ГРАФИКОВ (использует chartsMonth/chartsYear) ---
+function renderCharts() {
+  monthYearChartsEl.textContent = `${monthNamesGenitive[chartsMonth]} ${chartsYear} г.`;
+
+  const monthEarnings = filterByMonth(earningsDates, chartsYear, chartsMonth);
+  const monthPenalties = filterByMonth(penaltyDates, chartsYear, chartsMonth);
+  const monthVacation = filterByMonth(vacationDates, chartsYear, chartsMonth);
+
+  let totalEarnings = 0;
+  monthEarnings.forEach(dk => { totalEarnings += earningsData[dk] || 0; });
+
+  let totalPenalties = 0;
+  monthPenalties.forEach(dk => { totalPenalties += penaltyData[dk] || 0; });
+
+  const workDays = monthEarnings.length;
+  const vacationDays = monthVacation.length;
+  const avgPerDay = workDays > 0 ? Math.round(totalEarnings / workDays) : 0;
+
+  statEarningsEl.textContent = `${totalEarnings.toLocaleString('ru-RU')} Br`;
+  statPenaltiesEl.textContent = `${totalPenalties.toLocaleString('ru-RU')} Br`;
+  statWorkDaysEl.textContent = `${workDays} ${getShiftsWord(workDays)}`;  // ← смены
+  statVacationDaysEl.textContent = `${vacationDays} ${getDaysWord(vacationDays)}`;  // ← дни (без изменений)
+  statAvgPerDayEl.textContent = `Средний: ${avgPerDay.toLocaleString('ru-RU')} Br/в смену`;
+
+  // Прогресс-бар (с учётом штрафов)
+  const netEarnings = totalEarnings - totalPenalties;
+  const progress = Math.min((netEarnings / MONTHLY_GOAL) * 100, 100);
+  const remaining = Math.max(MONTHLY_GOAL - netEarnings, 0);
+
+  progressFillEl.style.width = `${progress}%`;
+  progressFillEl.classList.remove('low', 'mid', 'high', 'done');
+
+  if (netEarnings >= MONTHLY_GOAL) {
+    progressFillEl.classList.add('done');
+  } else if (progress >= 80) {
+    progressFillEl.classList.add('high');
+  } else if (progress >= 50) {
+    progressFillEl.classList.add('mid');
+  } else {
+    progressFillEl.classList.add('low');
+  }
+
+  progressTextEl.textContent = `${netEarnings.toLocaleString('ru-RU')} / ${MONTHLY_GOAL.toLocaleString('ru-RU')} Br (${Math.round(progress)}%)`;
+  progressRemainingEl.textContent = netEarnings >= MONTHLY_GOAL 
+    ? '🏆 Цель достигнута!' 
+    : `Осталось: ${remaining.toLocaleString('ru-RU')} Br`;
+
+    // Рендерим недельную разбивку и рекорд
+  renderWeeklyBreakdown();
+  renderMonthRecord();
+}
+
+function getDaysWord(n) {
+  const lastTwo = n % 100;
+  const lastOne = n % 10;
+  if (lastTwo >= 11 && lastTwo <= 19) return 'дней';
+  if (lastOne === 1) return 'день';
+  if (lastOne >= 2 && lastOne <= 4) return 'дня';
+  return 'дней';
+}
+
+function getShiftsWord(n) {
+  const lastTwo = n % 100;
+  const lastOne = n % 10;
+  if (lastTwo >= 11 && lastTwo <= 19) return 'смен';
+  if (lastOne === 1) return 'смена';
+  if (lastOne >= 2 && lastOne <= 4) return 'смены';
+  return 'смен';
+}
+
+// --- ДВЕ НЕЗАВИСИМЫЕ ФУНКЦИИ ЛИСТАНИЯ ---
+function changeCalendarMonth(delta) {
+  calendarMonth += delta;
+  if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+  else if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
   renderCalendar();
   renderEntries();
-});
+}
+
+function changeChartsMonth(delta) {
+  chartsMonth += delta;
+  if (chartsMonth > 11) { chartsMonth = 0; chartsYear++; }
+  else if (chartsMonth < 0) { chartsMonth = 11; chartsYear--; }
+  renderCharts();
+}
+
+// --- СОБЫТИЯ ---
+prevBtn.addEventListener('click', () => changeCalendarMonth(-1));
+nextBtn.addEventListener('click', () => changeCalendarMonth(1));
+prevBtnCharts.addEventListener('click', () => changeChartsMonth(-1));
+nextBtnCharts.addEventListener('click', () => changeChartsMonth(1));
 
 themeToggleBtn.addEventListener('click', () => {
+  currentTheme = currentTheme === 'cream' ? 'dark' : 'cream';
+  applyTheme();
+  saveData();
+});
+
+themeToggleChartsBtn.addEventListener('click', () => {
   currentTheme = currentTheme === 'cream' ? 'dark' : 'cream';
   applyTheme();
   saveData();
@@ -354,6 +475,130 @@ legendAdequate.addEventListener('click', () => {
   updateLegends();
   renderCalendar();
 });
+
+// --- НОВОЕ: Недельная разбивка ---
+function getWeeksInMonth(year, month) {
+  const weeks = [];
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  
+  // Находим понедельник недели, в которую попадает первый день месяца
+  let currentDay = new Date(firstDay);
+  const dayOfWeek = currentDay.getDay(); // 0=вс, 1=пн, ..., 6=сб
+  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  currentDay.setDate(currentDay.getDate() + mondayOffset);
+  
+  // Генерируем недели
+  while (currentDay <= lastDay) {
+    const weekStart = new Date(currentDay);
+    const weekEnd = new Date(currentDay);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    
+    // Определяем реальные границы недели в текущем месяце
+    const effectiveStart = weekStart < firstDay ? firstDay : weekStart;
+    const effectiveEnd = weekEnd > lastDay ? lastDay : weekEnd;
+    
+    weeks.push({
+      start: new Date(effectiveStart),
+      end: new Date(effectiveEnd),
+      earnings: 0,
+      days: 0
+    });
+    
+    currentDay.setDate(currentDay.getDate() + 7);
+  }
+  
+  return weeks;
+}
+
+function renderWeeklyBreakdown() {
+  const weeks = getWeeksInMonth(chartsYear, chartsMonth);
+  const weeklyListEl = document.getElementById('weeklyList');
+  
+  // Считаем заработок по неделям
+  earningsDates.forEach(dateKey => {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    if (y === chartsYear && m - 1 === chartsMonth) {
+      const date = new Date(y, m - 1, d);
+      const amount = earningsData[dateKey] || 0;
+      
+      weeks.forEach(week => {
+        if (date >= week.start && date <= week.end) {
+          week.earnings += amount;
+          week.days++;
+        }
+      });
+    }
+  });
+  
+  // Вычитаем штрафы по неделям
+  penaltyDates.forEach(dateKey => {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    if (y === chartsYear && m - 1 === chartsMonth) {
+      const date = new Date(y, m - 1, d);
+      const amount = penaltyData[dateKey] || 0;
+      
+      weeks.forEach(week => {
+        if (date >= week.start && date <= week.end) {
+          week.earnings -= amount;  // ← просто вычитаем из заработка
+        }
+      });
+    }
+  });
+  
+  // Рендерим список
+  weeklyListEl.innerHTML = '';
+  weeks.forEach((week, index) => {
+    const item = document.createElement('div');
+    item.className = 'weekly-item';
+    
+    const startStr = `${String(week.start.getDate()).padStart(2, '0')}.${String(week.start.getMonth() + 1).padStart(2, '0')}`;
+    const endStr = `${String(week.end.getDate()).padStart(2, '0')}.${String(week.end.getMonth() + 1).padStart(2, '0')}`;
+    
+    item.innerHTML = `
+      <span class="weekly-label">Неделя ${index + 1} (${startStr} - ${endStr})</span>
+      <span class="weekly-value ${week.earnings === 0 ? 'zero' : ''}">${week.earnings.toLocaleString('ru-RU')} Br</span>
+    `;
+    
+    weeklyListEl.appendChild(item);
+  });
+}
+
+// --- НОВОЕ: Рекорд месяца ---
+function renderMonthRecord() {
+  const monthEarnings = filterByMonth(earningsDates, chartsYear, chartsMonth);
+  
+  const bestShiftEl = document.getElementById('bestShift');
+  const worstShiftEl = document.getElementById('worstShift');
+  
+  if (monthEarnings.length === 0) {
+    bestShiftEl.textContent = '—';
+    worstShiftEl.textContent = '—';
+    return;
+  }
+  
+  let bestDate = null;
+  let bestAmount = 0;
+  let worstDate = null;
+  let worstAmount = Infinity;
+  
+  monthEarnings.forEach(dateKey => {
+    const amount = earningsData[dateKey] || 0;
+    
+    if (amount > bestAmount) {
+      bestAmount = amount;
+      bestDate = dateKey;
+    }
+    
+    if (amount < worstAmount) {
+      worstAmount = amount;
+      worstDate = dateKey;
+    }
+  });
+  
+  bestShiftEl.textContent = bestDate ? `${formatShortDate(bestDate)} — ${bestAmount.toLocaleString('ru-RU')} Br` : '—';
+  worstShiftEl.textContent = worstDate && worstAmount !== Infinity ? `${formatShortDate(worstDate)} — ${worstAmount.toLocaleString('ru-RU')} Br` : '—';
+}
 
 // --- СТАРТ ---
 applyTheme();

@@ -15,6 +15,7 @@
   --bg-mode-active: rgba(184, 148, 31, 0.18);
   --bg-penalty: rgba(220, 80, 80, 0.08);
   --bg-penalty-hover: rgba(220, 80, 80, 0.12);
+  --bg-vacation: rgba(220, 80, 80, 0.18);
 
   --text-main: #2c2416;
   --text-secondary: #6b5d4f;
@@ -52,6 +53,11 @@
 
   --penalty-color: #dc5050;
   --delete-color: #dc5050;
+
+  --progress-low: #ef4444;
+  --progress-mid: #f59e0b;
+  --progress-high: #10b981;
+  --progress-done: #d4af37;
 }
 
 body.dark-theme {
@@ -70,6 +76,7 @@ body.dark-theme {
   --bg-mode-active: rgba(212, 175, 55, 0.2);
   --bg-penalty: rgba(239, 68, 68, 0.08);
   --bg-penalty-hover: rgba(239, 68, 68, 0.12);
+  --bg-vacation: rgba(239, 68, 68, 0.15);
 
   --text-main: #fff;
   --text-secondary: #94a3b8;
@@ -128,7 +135,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 0;
   color: var(--text-main);
   transition:
     background 0.3s ease,
@@ -137,12 +144,69 @@ body {
 
 .container {
   width: 100%;
-  max-width: 450px;
+  max-width: 600px;
+  min-width: 320px;
   height: 100%;
-  max-height: 900px;
+  max-height: none;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 10px;
+  padding: 0 12px;
+  flex: 1;
+  box-sizing: border-box;
+}
+
+/* ============ ЭКРАНЫ ============ */
+.screen {
+  display: none;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============ ПЕРЕКЛЮЧАТЕЛЬ ЭКРАНОВ ============ */
+.screen-switcher {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 0 4px;
+}
+
+.switch-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-mode);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.switch-btn:hover {
+  background: var(--bg-btn-hover);
+  border-color: var(--accent-soft);
+  transform: scale(1.05);
+}
+
+.switch-btn.active {
+  background: var(--bg-mode-active);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.switch-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 /* ============ КАЛЕНДАРЬ ============ */
@@ -152,7 +216,8 @@ body {
   box-shadow: var(--shadow-card);
   overflow: hidden;
   border: 1px solid var(--border-card);
-  flex-shrink: 0;
+  flex: 1;
+  min-height: 0;
   transition:
     background 0.3s ease,
     border-color 0.3s ease;
@@ -166,12 +231,12 @@ body {
   align-items: center;
   border-bottom: 1px solid var(--border-soft);
   transition: background 0.3s ease;
+  position: relative;
 }
 
 .header-title-wrapper {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex: 1;
   justify-content: center;
 }
@@ -185,7 +250,12 @@ body {
   margin: 0;
 }
 
+/* Кнопка темы — фиксированная позиция */
 .theme-toggle {
+  position: absolute;
+  right: 60px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -198,12 +268,13 @@ body {
   transition: all 0.3s ease;
   padding: 0;
   flex-shrink: 0;
+  z-index: 10;
 }
 
 .theme-toggle:hover {
   background: var(--bg-btn-hover);
   border-color: var(--accent);
-  transform: scale(1.1);
+  transform: translateY(-50%) scale(1.1);
   box-shadow: var(--shadow-btn);
 }
 
@@ -225,6 +296,7 @@ body {
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
+  flex-shrink: 0;
 }
 
 .nav-btn:hover:not(:disabled) {
@@ -256,13 +328,14 @@ body {
   letter-spacing: 0.5px;
 }
 
+/* Календарь БЕЗ фиксированной высоты — ячейки квадратные автоматически */
 .calendar-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   grid-template-rows: repeat(6, 1fr);
   gap: 8px;
   padding: 12px;
-  height: 340px;
+  height: 380px; /* было 320px — увеличиваем */
 }
 
 .day-cell {
@@ -294,62 +367,56 @@ body {
   pointer-events: none;
 }
 
-/* Смена Арсена */
 .day-cell.arsen-shift {
   border-color: var(--arsen-color);
   box-shadow: 0 0 8px var(--arsen-glow);
 }
 
-/* Смена Адекватного */
 .day-cell.adequate-shift {
   border-color: var(--adequate-color);
   box-shadow: 0 0 8px var(--adequate-glow);
 }
 
-/* ОТПУСК — маленькая красная точка в правом верхнем углу, БЕЗ border */
 .day-cell.vacation {
-  background: rgba(255, 2, 2, 0.38);
-  /* border остаётся прозрачным по умолчанию */
+  background: var(--bg-vacation);
 }
 
-/* Отпуск + смена Арсена — заливка + голубая рамка */
 .day-cell.vacation.arsen-shift {
   border-color: var(--arsen-color);
   box-shadow: 0 0 8px var(--arsen-glow);
 }
 
-/* Отпуск + смена Адекватного — заливка + зелёная рамка */
 .day-cell.vacation.adequate-shift {
   border-color: var(--adequate-color);
   box-shadow: 0 0 8px var(--adequate-glow);
 }
 
-/* Заработок — золото */
 .day-cell.selected {
   background: linear-gradient(135deg, #d4af37 0%, #b8941f 100%);
   color: var(--text-on-gold);
   font-weight: 700;
   border-color: var(--accent);
-  box-shadow: 0 4px 15px var(--accent-glow);
+  box-shadow: 0 2px 6px var(--accent-glow);
+  outline: none; /* ← убираем outline по умолчанию */
 }
 
-/* Комбо: Заработок + смена Арсена */
 .day-cell.selected.arsen-shift {
-  box-shadow:
-    0 4px 15px var(--accent-glow),
-    inset 0 0 0 1.5px var(--arsen-color);
+  box-shadow: 0 2px 6px var(--accent-glow); /* ← только внешняя тень */
+  outline: 2px solid var(--arsen-color); /* ← outline вместо inset */
+  outline-offset: -2px; /* ← рисуем внутри ячейки */
 }
+
 .day-cell.selected.adequate-shift {
-  box-shadow:
-    0 4px 15px var(--accent-glow),
-    inset 0 0 0 1.5px var(--adequate-color);
+  box-shadow: 0 2px 6px var(--accent-glow); /* ← только внешняя тень */
+  outline: 2px solid var(--adequate-color); /* ← outline вместо inset */
+  outline-offset: -2px; /* ← рисуем внутри ячейки */
 }
 
 /* ============ КАЛЬКУЛЯТОР ============ */
 .calculator {
   background: var(--bg-card);
   border-radius: 20px;
-  padding: 16px;
+  padding: 12px;
   box-shadow: var(--shadow-card);
   border: 1px solid var(--border-card);
   flex: 1;
@@ -367,14 +434,24 @@ body {
   font-weight: 600;
   color: var(--accent);
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.title-icon {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
 }
 
 .modes {
   display: flex;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   flex-shrink: 0;
 }
 
@@ -390,6 +467,10 @@ body {
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 .mode-btn:hover {
@@ -403,20 +484,30 @@ body {
   color: var(--accent);
 }
 
+.mode-icon {
+  height: 16px;
+  width: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 .columns {
   display: flex;
   gap: 0;
   flex: 1;
   min-height: 0;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
+  width: 100%;
+  overflow: hidden;
 }
 
 .column {
-  flex: 1;
+  flex: 1 1 0; /* ← фиксированная ширина 50% */
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+  width: 50%; /* ← ровно половина */
 }
 
 .column-title {
@@ -454,7 +545,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding-right: 3px;
+  width: 100%; /* ← фиксированная ширина */
 }
 
 .entries-list::-webkit-scrollbar {
@@ -486,7 +577,8 @@ body {
   border-radius: 7px;
   border: 1px solid var(--border-soft);
   transition: all 0.2s ease;
-  flex-shrink: 0;
+  width: 100%; /* ← фиксированная ширина */
+  box-sizing: border-box;
 }
 
 .entry-item:hover {
@@ -513,6 +605,10 @@ body {
   font-size: 11px;
   font-weight: 600;
   color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%; /* ← фиксированная ширина */
 }
 
 .penalties-column .entry-date {
@@ -552,6 +648,7 @@ body {
   font-size: 12px;
   outline: none;
   transition: all 0.2s ease;
+  box-sizing: border-box;
 }
 
 .entry-input:focus {
@@ -571,7 +668,6 @@ body {
   -moz-appearance: textfield;
 }
 
-/* Итого */
 .total-section {
   display: flex;
   flex-direction: column;
@@ -581,7 +677,7 @@ body {
   border-radius: 8px;
   border: 1px solid var(--border-soft);
   flex-shrink: 0;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .total-row {
@@ -620,7 +716,6 @@ body {
   font-size: 15px;
 }
 
-/* Легенды — в одну строку */
 .legends {
   display: flex;
   flex-direction: row;
@@ -690,6 +785,357 @@ body {
   white-space: nowrap;
 }
 
+/* ============ ЭКРАН ГРАФИКОВ ============ */
+.charts-container {
+  overflow-y: auto;
+  padding-bottom: 20px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-left: 12px; /* ← отступы как в календаре */
+  padding-right: 12px;
+}
+
+.charts-screen {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px;
+  gap: 2px;
+  width: 100%;
+  flex: 1;
+}
+
+.charts-header {
+  background: var(--bg-card);
+  margin-bottom: 7px;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  position: relative;
+  overflow: hidden;
+}
+
+.charts-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: capitalize;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+/* Кнопка темы в графиках — на том же месте что в календаре */
+#themeToggleCharts.theme-toggle {
+  position: absolute;
+  right: 60px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Статистика */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 50% 50%; /* ← ровно по половине */
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 7px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card-mobile);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%; /* ← не выходить за пределы */
+  box-sizing: border-box;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.stat-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.stat-icon-img {
+  height: 25px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.right {
+  margin-right: 10px;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.stat-value.positive {
+  color: var(--accent);
+}
+.stat-value.negative {
+  color: var(--penalty-color);
+}
+
+.avg-card {
+  margin-bottom: 7px;
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card-mobile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.goal-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card-mobile);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.goal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+}
+
+.goal-icon {
+  margin-right: 6px;
+}
+
+.goal-amount {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background: var(--bg-mode);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition:
+    width 0.5s ease,
+    background 0.3s ease;
+  min-width: 0;
+}
+
+.progress-fill.low {
+  background: var(--progress-low);
+}
+.progress-fill.mid {
+  background: var(--progress-mid);
+}
+.progress-fill.high {
+  background: var(--progress-high);
+}
+.progress-fill.done {
+  background: var(--progress-done);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ============ ПРИНУДИТЕЛЬНОЕ ВЫРАВНИВАНИЕ ВКЛАДКИ ГРАФИКОВ ============ */
+
+#screenCharts {
+  width: 100%;
+}
+
+.charts-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+.charts-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; /* ← заставляет все элементы внутри растянуться на 100% */
+  width: 100% !important;
+  min-width: 100%;
+}
+
+.charts-header {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+.stats-grid {
+  width: 100% !important;
+  grid-template-columns: 1fr 1fr; /* 1fr надежнее, чем 50%, учитывает gap */
+  box-sizing: border-box;
+}
+
+.stat-card,
+.avg-card,
+.goal-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* ============ НЕДЕЛЬНАЯ РАЗБИВКА ============ */
+.weekly-breakdown {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 7px;
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card-mobile);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 7px;
+  text-align: center;
+}
+
+.weekly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekly-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  background: var(--bg-mode);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.weekly-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.weekly-value {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.weekly-value.zero {
+  color: var(--text-muted);
+}
+
+/* ============ РЕКОРД МЕСЯЦА ============ */
+.month-record {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 10px;
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card-mobile);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.record-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.record-item.best {
+  background: rgba(184, 148, 31, 0.1);
+  border: 1px solid rgba(184, 148, 31, 0.3);
+}
+
+.record-item.worst {
+  background: rgba(220, 80, 80, 0.08);
+  border: 1px solid rgba(220, 80, 80, 0.2);
+}
+
+.record-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.record-value {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.record-item.best .record-value {
+  color: var(--accent);
+}
+
+.record-item.worst .record-value {
+  color: var(--penalty-color);
+}
+
 /* ============ МОБИЛЬНАЯ ВЕРСИЯ ============ */
 @media (max-width: 768px) {
   html,
@@ -702,39 +1148,60 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 6px;
+    padding: 0;
     background: var(--bg-page-solid);
   }
 
   .container {
     width: 100%;
-    max-width: 450px;
+    max-width: none;
+    min-width: 0;
     height: 100%;
     max-height: none;
-    padding: 0;
-    gap: 6px;
+    padding: 0 4px;
+    gap: 4px;
   }
 
   .calendar {
     border-radius: 12px;
     border: 1px solid var(--border-card);
     box-shadow: var(--shadow-card-mobile);
-    flex-shrink: 0;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .screen-switcher {
+    padding: 10px 0 5px;
+    gap: 12px;
+  }
+
+  .switch-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .switch-icon {
+    width: 20px;
+    height: 20px;
   }
 
   .calendar-header {
-    padding: 10px 12px;
+    padding: 5px 12px;
   }
   .calendar-header h2 {
     font-size: 16px;
   }
+
   .theme-toggle {
+    right: 50px;
     width: 28px;
     height: 28px;
   }
   .theme-icon {
     font-size: 14px;
   }
+
   .nav-btn {
     width: 32px;
     height: 32px;
@@ -749,9 +1216,9 @@ body {
   }
 
   .calendar-days {
-    height: auto;
-    padding: 8px;
-    gap: 6px;
+    padding: 15px;
+    gap: 8px;
+    height: 270px; /* добавляем фиксированную высоту */
   }
 
   .day-cell {
@@ -765,7 +1232,7 @@ body {
     border-radius: 12px;
     border: 1px solid var(--border-card);
     box-shadow: var(--shadow-card-mobile);
-    padding: 10px;
+    padding: 3px;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -775,7 +1242,10 @@ body {
 
   .calculator-title {
     font-size: 14px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
+  }
+  .title-icon {
+    height: 18px;
   }
 
   .modes {
@@ -787,22 +1257,21 @@ body {
     font-size: 11px;
     border-radius: 6px;
   }
-
-  .columns {
-    margin-bottom: 8px;
+  .mode-icon {
+    height: 14px;
   }
+
   .column-title {
     font-size: 10px;
-    padding: 4px;
-    margin-bottom: 4px;
+    padding: 3px;
+    margin-bottom: 3px;
   }
   .divider {
-    margin: 0 4px;
+    margin: 0 3px;
   }
 
   .entries-list {
     gap: 4px;
-    padding-right: 2px;
   }
   .empty-state {
     font-size: 10px;
@@ -810,7 +1279,7 @@ body {
   }
 
   .entry-item {
-    padding: 5px 6px;
+    padding: 1px;
     gap: 2px;
     border-radius: 6px;
   }
@@ -818,7 +1287,7 @@ body {
     font-size: 10px;
   }
   .entry-input {
-    padding: 3px 6px;
+    padding: 2px;
     font-size: 11px;
     border-radius: 4px;
   }
@@ -858,16 +1327,74 @@ body {
   .legend-text {
     font-size: 10px;
   }
+
+  /* Графики мобильная */
+  .charts-header {
+    padding: 5px 12px;
+    border-radius: 12px;
+  }
+
+  .charts-header h2 {
+    font-size: 15px;
+  }
+
+  #themeToggleCharts.theme-toggle {
+    right: 50px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr; /* ← вместо 50% 50% */
+    gap: 5px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .stat-card {
+    padding: 10px;
+    width: 100%;
+  }
+
+  .charts-container {
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+
+  .stat-row {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .stat-icon {
+    font-size: 14px;
+  }
+
+  .avg-card {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .goal-card {
+    padding: 10px;
+  }
+  .goal-header {
+    margin-bottom: 10px;
+  }
+
+  .progress-bar {
+    height: 10px;
+    margin-bottom: 8px;
+  }
+  .progress-info {
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 360px) {
   body {
-    padding: 5px;
+    padding: 0;
   }
-  .calendar-days {
-    gap: 5px;
-    padding: 6px;
-  }
+
   .day-cell {
     font-size: 12px;
   }
